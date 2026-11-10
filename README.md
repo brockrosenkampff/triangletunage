@@ -1,38 +1,47 @@
 # Triangle Tunage
 
-**Live Music. Your Triangle.** — A live music calendar for the Raleigh–Durham–Chapel Hill area, at [triangletunage.com](https://triangletunage.com).
-
-## Venues
-
-**Raleigh:** The Pourhouse, Bowstring Brewyard, Red Hat Amphitheater, Lincoln Theatre, The Ritz, Walnut Creek Amphitheatre, Lenovo Center, Kings
-**Durham:** Motorco Music Hall, Stanczyks Music Bar, DPAC, Carolina Theatre, The Fruit, The Pinhook
-**Carrboro:** Cat's Cradle · **Chapel Hill:** Local 506 · **Cary:** Koka Booth Amphitheatre · **Saxapahaw:** Haw River Ballroom
+**Live Music. Your Triangle.** A live music calendar for Raleigh · Durham · Chapel Hill, at [triangletunage.com](https://triangletunage.com).
 
 ## How it works
 
-- `index.html` — the whole frontend. Single page, vanilla JS, no build step.
-- `netlify/functions/refresh-events.mjs` — scheduled function, runs daily at 9am UTC (5am ET). Fetches events from two sources and stores the result in Netlify Blobs:
-  - **Tier 1 (big venues):** SeatGeek API
-  - **Tier 2 (small venues):** Claude API with web search
-- `netlify/functions/events.mjs` — serves `/api/events` straight from the Blobs cache, so API credits are spent once per day regardless of traffic. Falls back to a live fetch only if the cache is empty (first deploy).
+- `index.html` is the whole website. One page, plain JavaScript, no build step. It does **not** contain the venue list; that arrives with the show data.
+- `netlify/lib/venues.mjs` is the **one** venue list. Add, rename or pause a venue here and nowhere else.
+- `netlify/lib/fetchers.mjs` is the shared code that fetches and cleans up shows.
+- `netlify/functions/refresh-events.mjs` runs every day at 5am Eastern. It refreshes the big rooms from SeatGeek (free) and starts the weekly small-room job when it is due.
+- `netlify/functions/refresh-tier2-background.mjs` is the weekly small-room job. For each small venue it reads the venue's own calendar page and has Claude (Haiku) pull the shows out. Web search is only a fallback. If a venue comes back empty or badly shrunken, last week's shows for that venue are kept.
+- `netlify/functions/events.mjs` serves `/api/events` from the saved cache. It never calls Claude, so page views can not spend API credits.
 
-If an entire tier fails during a refresh, the previous day's events for that tier are kept rather than wiped.
+## Adding a venue
+
+Edit `netlify/lib/venues.mjs`:
+
+- Big room on SeatGeek: `tier: 1` plus its `seatgeekSlug`.
+- Small room: `tier: 2` plus `calendarUrl` (the page that lists its shows) and a `searchQuery`.
+- A second room in the same building (like the Cat's Cradle Back Room): add it to that venue's `seatgeekRooms`.
+- `group` decides the city tab: `Raleigh`, `Durham`, `Chapel Hill` or `Beyond`.
+- To keep a non-music event off the calendar, add a phrase to `NON_MUSIC_TITLES` in `fetchers.mjs`.
 
 ## Deployment
 
-Hosted on **Netlify**, auto-deploys from the `main` branch of this repo. The local branch is `master`, so pushes use `master:main`.
+Hosted on **Netlify**, auto-deploys from the `main` branch. The local branch is `master`, so pushes use:
 
-Environment variables (set in Netlify → Site settings → Environment variables):
+```
+git push origin master:main
+```
 
-- `SEATGEEK_CLIENT_ID`
-- `ANTHROPIC_API_KEY`
+Environment variables (Netlify → Site settings → Environment variables): `SEATGEEK_CLIENT_ID`, `ANTHROPIC_API_KEY`.
 
-## Local development
+## Checking health
 
-Open `index.html` in a browser. The events API call (`/api/events`) only works on the deployed site, since it's a Netlify function.
+`https://triangletunage.com/api/events` → `meta`:
+
+- `fetchedAt`: last daily run. `tier2FetchedAt`: last weekly small-room run (up to 8 days old is normal).
+- `counts`: shows per venue. `tier2Detail`: per small venue, whether the last run was `ok` (and `via` page or search) or kept last week's list.
 
 ## Brand
 
-- Fonts: Playfair Display (headings) + Space Mono (labels/meta)
-- Background `#0d0d0f` · Magenta `#c93b7a` · Purple `#a855f7` · Amber `#f59e0b`
-- City order is always: Raleigh · Durham · Chapel Hill
+- Logo: ThirdEye-B (`favicon.svg`, full versions in `Instagram/Logo/`). Everything else comes from it.
+- Colors: stage black `#0d0b14` · cream `#f5f0e8` · magenta `#c93b7a` · purple `#8b2fc9` · amber `#e8a020`. Small-text tints: `#ee7fab` (magenta), `#bd92f4` (purple).
+- Color means city: Raleigh magenta · Durham purple · Chapel Hill (with Carrboro) amber · Beyond cream.
+- Fonts: Alfa Slab One (headlines) · Playfair Display Italic (the magenta accent only) · DM Sans (show titles, body) · Space Mono (times, labels).
+- City order is always Raleigh · Durham · Chapel Hill. Calendar is the default view. Hero text stays "Live Music." / "Your Triangle."
