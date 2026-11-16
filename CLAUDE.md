@@ -23,6 +23,7 @@ Be direct and brief. Brock knows the Triangle music scene well but isn't a web d
 - `netlify/functions/events.mjs`: serves `/api/events` from the Blobs cache. It never calls Claude.
 - `netlify/functions/refresh-events.mjs`: scheduled daily refresh (Tier 1).
 - `netlify/functions/refresh-tier2-background.mjs`: Tier 2 refresh, weekly by design.
+- `netlify/edge-functions/seo-shows.mjs`: writes the upcoming show list and Google event tags into the homepage HTML (at the `SEO_SHOWS` / `SEO_LD` placeholders in `index.html`) so search engines can read them. Sends the normal page if anything fails. Cached 15 minutes.
 - `audits/`: weekly audits and the fix list. `Instagram/`: weekly post images. Both are untracked; leave them out of commits unless asked.
 
 ## Data tiers
@@ -49,7 +50,6 @@ Be direct and brief. Brock knows the Triangle music scene well but isn't a web d
 
 ## Open items
 
-- Static show names in the HTML so Google can index them.
 - New venues.
 - Weekly audit false alarms (Tier 2 being weekly is expected, not a bug).
 - Cat's Cradle Brewer Lane: not open yet. Old work saved at `audits/catsbrewer-wip-2026-11-03.patch`.
