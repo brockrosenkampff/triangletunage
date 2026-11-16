@@ -257,6 +257,7 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .spinner { animation: none; } }
   </style>
+  <!-- SEO_LD -->
 </head>
 <body>
 <a class="skip" href="#shows">Skip to the calendar</a>
@@ -340,6 +341,9 @@
     </div>
     <div id="list" hidden></div>
   </section>
+
+  <!-- Filled in on Netlify's servers so search engines can read the show list -->
+  <!-- SEO_SHOWS -->
 </main>
 
 <footer class="site-footer">
@@ -738,6 +742,7 @@ function showFreshness() {
 
 // Tells Google about the next month of shows.
 function addStructuredData() {
+  if ($('ld-events')) return; // already written into the page on the server
   const limit = ymd(new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() + 30));
   const items = EVENTS.filter(e => e.date <= limit).slice(0, 150).map(e => {
     const v = venueOf(e), tk = timeKey(e);
