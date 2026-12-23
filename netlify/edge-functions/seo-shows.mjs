@@ -69,7 +69,7 @@ function buildLd(events, venues, today) {
       startDate: mins !== null ? `${e.date}T${pad(Math.floor(mins / 60))}:${pad(mins % 60)}` : e.date,
       eventStatus: 'https://schema.org/EventScheduled',
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      location: { '@type': 'MusicVenue', name: v.name, address: v.address || `${v.city}, NC` },
+      location: { '@type': 'MusicVenue', name: v.name, address: e.address || v.address || `${v.city}, NC` },
       ...(url ? { url } : {}),
     };
   });

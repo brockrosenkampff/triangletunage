@@ -11,6 +11,7 @@
 import { getStore } from '@netlify/blobs';
 import { VENUES, GROUPS, publicVenues, tierVenues } from '../lib/venues.mjs';
 import { fetchAllTier1, dedupeAndSort, countByVenue, isNonMusicTitle, safeUrl } from '../lib/fetchers.mjs';
+import { applyOverrides } from '../lib/overrides.mjs';
 
 // "Today" on the East Coast, so tonight's shows stay up until midnight local.
 function easternToday() {
@@ -37,7 +38,7 @@ function tidy(events) {
       const m = String(time).match(/^(\d{1,2}):\d{2}\s*AM$/i);
       if (m && Number(m[1]) < 10) time = 'TBA'; // SeatGeek's placeholder time
       return {
-        venueId: e.venueId, room: e.room || null, title: String(e.title), date: e.date,
+        venueId: e.venueId, room: e.room || null, address: e.address || null, title: String(e.title), date: e.date,
         time, doors: e.doors && e.doors !== 'TBA' ? e.doors : null,
         genre: e.dataSource === 'seatgeek' && e.genre && e.genre !== 'Live Music' ? e.genre : null,
         ticketUrl, resaleUrl, dataSource: e.dataSource,
@@ -58,7 +59,7 @@ export default async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
 
   const respond = (events, meta, status = 200) => {
-    const clean = dedupeAndSort(tidy(events));
+    const clean = dedupeAndSort(tidy(applyOverrides(events)));
     return new Response(JSON.stringify({
       events: clean,
       venues: publicVenues(),

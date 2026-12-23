@@ -462,7 +462,7 @@ function gcalUrl(e) {
     dates,
     ctz: 'America/New_York',
     details: safeUrl(e.ticketUrl) ? `Tickets: ${e.ticketUrl}\n\nvia triangletunage.com` : 'via triangletunage.com',
-    location: [v.name, v.address].filter(Boolean).join(', '),
+    location: [v.name, e.address || v.address].filter(Boolean).join(', '),
   });
   return `https://calendar.google.com/calendar/render?${p}`;
 }
@@ -751,7 +751,7 @@ function addStructuredData() {
       startDate: tk !== 9999 ? `${e.date}T${pad(Math.floor(tk / 60))}:${pad(tk % 60)}` : e.date,
       eventStatus: 'https://schema.org/EventScheduled',
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-      location: { '@type': 'MusicVenue', name: v.name, address: v.address || `${v.city}, NC` },
+      location: { '@type': 'MusicVenue', name: v.name, address: e.address || v.address || `${v.city}, NC` },
       ...(safeUrl(e.ticketUrl) ? { url: e.ticketUrl } : {}),
     };
   });
