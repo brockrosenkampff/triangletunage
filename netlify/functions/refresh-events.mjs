@@ -12,6 +12,7 @@
 import { getStore } from '@netlify/blobs';
 import { tierVenues } from '../lib/venues.mjs';
 import { fetchAllTier1, dedupeAndSort, countByVenue, todayStr } from '../lib/fetchers.mjs';
+import { fetchVenuePages } from '../lib/venue-pages.mjs';
 
 export const TIER2_REFRESH_DAYS = 6; // runs on the 7th morning, so weekly
 
@@ -34,6 +35,8 @@ export default async () => {
 
   // Small-room shows are carried over; the background job replaces them weekly.
   const all = [...prevClaude];
+  // Lincoln Theatre and Cat's Cradle: also read their own calendar pages (free).
+  const pagesJob = fetchVenuePages(prevEvents);
   let tier1Results = { success: 0, failed: 0 };
 
   if (clientId) {
@@ -50,6 +53,9 @@ export default async () => {
     console.error('SEATGEEK_CLIENT_ID is missing — keeping yesterday\'s big-room shows');
     all.push(...prevSeatGeek);
   }
+
+  const pages = await pagesJob;
+  all.push(...pages.events);
 
   const events = dedupeAndSort(all);
   const counts = countByVenue(events);
@@ -69,6 +75,7 @@ export default async () => {
       tier2FetchedAt: prevMeta.tier2FetchedAt || null,
       tier2Venues: prevMeta.tier2Venues || null,
       tier2Detail: prevMeta.tier2Detail || null,
+      venuePages: pages.detail,
       results: { tier1: tier1Results, tier2: prevMeta.results?.tier2 || { success: 0, failed: 0 } },
       counts,
     },

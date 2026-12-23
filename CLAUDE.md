@@ -20,6 +20,8 @@ Be direct and brief. Brock knows the Triangle music scene well but isn't a web d
 - `index.html`: the whole frontend (vanilla JS, no framework, no build step).
 - `netlify/lib/venues.mjs`: the one and only venue list. A venue change is one edit here. The site gets its copy from `/api/events`.
 - `netlify/lib/fetchers.mjs`: shared fetch code, including `CLAUDE_MODELS`.
+- `netlify/lib/venue-pages.mjs`: reads Lincoln Theatre's and Cat's Cradle's own calendar pages daily (free, no Claude) and merges them with SeatGeek. Outcome per page is in `meta.venuePages`.
+- `netlify/lib/overrides.mjs`: hand-added shows and fixes, applied when the list is served.
 - `netlify/functions/events.mjs`: serves `/api/events` from the Blobs cache. It never calls Claude.
 - `netlify/functions/refresh-events.mjs`: scheduled daily refresh (Tier 1).
 - `netlify/functions/refresh-tier2-background.mjs`: Tier 2 refresh, weekly by design.
@@ -52,4 +54,4 @@ Be direct and brief. Brock knows the Triangle music scene well but isn't a web d
 
 - New venues.
 - Weekly audit false alarms (Tier 2 being weekly is expected, not a bug).
-- Cat's Cradle Brewer Lane: not open yet. Old work saved at `audits/catsbrewer-wip-2026-11-03.patch`.
+- Cat's Cradle at 107 Brewer Lane: first shows Feb 4, 2027. Handled as a room of `catscradle` with its own address, not a separate venue. The old patch in `audits/` is not needed.

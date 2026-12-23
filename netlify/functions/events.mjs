@@ -12,6 +12,7 @@ import { getStore } from '@netlify/blobs';
 import { VENUES, GROUPS, publicVenues, tierVenues } from '../lib/venues.mjs';
 import { fetchAllTier1, dedupeAndSort, countByVenue, isNonMusicTitle, safeUrl } from '../lib/fetchers.mjs';
 import { applyOverrides } from '../lib/overrides.mjs';
+import { mergeVenuePages } from '../lib/venue-pages.mjs';
 
 // "Today" on the East Coast, so tonight's shows stay up until midnight local.
 function easternToday() {
@@ -40,7 +41,7 @@ function tidy(events) {
       return {
         venueId: e.venueId, room: e.room || null, address: e.address || null, title: String(e.title), date: e.date,
         time, doors: e.doors && e.doors !== 'TBA' ? e.doors : null,
-        genre: e.dataSource === 'seatgeek' && e.genre && e.genre !== 'Live Music' ? e.genre : null,
+        genre: (e.dataSource === 'seatgeek' || e.dataSource === 'venue') && e.genre && e.genre !== 'Live Music' ? e.genre : null,
         ticketUrl, resaleUrl, dataSource: e.dataSource,
         // where the listing was found; the weekly Instagram job reads this
         source: safeUrl(e.source, e.dataSource === 'seatgeek' ? 'https://seatgeek.com' : safeUrl(venue.calendarUrl, ticketUrl)),
@@ -59,7 +60,7 @@ export default async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
 
   const respond = (events, meta, status = 200) => {
-    const clean = dedupeAndSort(tidy(applyOverrides(events)));
+    const clean = dedupeAndSort(tidy(applyOverrides(mergeVenuePages(events))));
     return new Response(JSON.stringify({
       events: clean,
       venues: publicVenues(),

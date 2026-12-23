@@ -27,7 +27,10 @@ const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').tr
 export function dedupeAndSort(events) {
   const seen = new Set();
   const out = events.filter((e) => {
-    const key = `${e.venueId}|${norm(e.title)}|${e.date}`;
+    // Shows read from a venue's page are merged with the other feeds later, by
+    // mergeVenuePages, so both copies are kept in the cache until then.
+    const page = /^venue/.test(e.dataSource || '') ? `${e.dataSource}|` : '';
+    const key = `${page}${e.venueId}|${norm(e.title)}|${e.date}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
